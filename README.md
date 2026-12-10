@@ -1,18 +1,23 @@
 # Digital Clock Mini-Project
 
-این پروژه با `VHDL-2008` ساخته شده است. در مرحلهٔ ۵، ساعت گرینویچ و تهران، قالب ۱۲ یا ۲۴ ساعته، شمارش معکوس، کرنومتر و زنگ روزانه در `digital_clock` با آزمون یکپارچه بررسی شدند.
+این پروژه یک ساعت دیجیتال با `VHDL-2008` است. ماژول اصلی `rtl/digital_clock.vhd` ساعت گرینویچ و تهران، نمایش ۱۲ یا ۲۴ ساعته، شمارش معکوس، کرنومتر و زنگ روزانه را به هم متصل می‌کند. تست‌بنچ یکپارچه در `sim/tb_digital_clock.vhd` قرار دارد.
 
 نیازمندی‌ها، معماری پیشنهادی، خلاصهٔ پورت‌ها و تصمیم‌های مربوط به ریست، زمان‌سنج و زنگ در [docs/requirements.md](docs/requirements.md) ثبت شده‌اند. وضعیت ابزار و نتایج مرحلهٔ ۰ در [docs/stage0_results.md](docs/stage0_results.md) آمده‌اند.
 
-برای اجرای آزمون‌های هسته، نمایش، زمان‌سنج‌ها، زنگ و یکپارچه‌سازی با `--std=08`، از ریشهٔ پروژه اجرا کنید.
+## اجرای شبیه‌سازی
+
+در ویندوز، GHDL را در `PATH` قرار دهید یا نسخهٔ قابل‌حمل 6.0.0 را در `tools/ghdl-6.0.0` استخراج کنید، طوری که `bin/ghdl.exe` در همان پوشه در دسترس باشد. برای تأیید نصب و اجرای همهٔ آزمون‌ها، فرمان‌های زیر را از ریشهٔ پوشهٔ استخراج‌شده در PowerShell اجرا کنید.
 
 ```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\check_setup.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\check_stage1.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\check_stage2.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\check_stage3.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\check_stage4.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\check_stage5.ps1
 ```
+
+برای اجرای فقط تست یکپارچه، فرمان آخر کافی است. در اجرای موفق، پیام `PASS: all stage 5 integration checks` دیده می‌شود. در صورت شکست یک بررسی، اسکریپت با کد خروج غیرصفر پایان می‌یابد.
 
 موج‌های هسته در `build/stage1/clock_core.ghw` و `build/stage1/clock_core.vcd` ذخیره می‌شوند و نتایج آن در [docs/stage1_results.md](docs/stage1_results.md) آمده‌اند. موج‌های نمایش در `build/stage2/clock_display.ghw` و `build/stage2/clock_display.vcd` تولید می‌شوند. نتایج و قرارداد نمایش در [docs/stage2_results.md](docs/stage2_results.md) ثبت شده‌اند.
 
@@ -28,12 +33,6 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\check_stage5.ps1
 
 `alarm_hour` و `alarm_minute` با زمان ۲۴ ساعتهٔ تهران مقایسه می‌شوند. `alarm_enable=1` اجازهٔ فعال شدن می‌دهد و `alarm_ack=1` زنگ را در لبهٔ بالارونده تأیید و خاموش می‌کند. پس از ورود به دقیقهٔ تنظیم‌شده، زنگ روی نخستین لبهٔ بالارونده که زمان جدید در ورودی مقایسه حاضر است، فعال می‌شود. این لبه می‌تواند `tick_1s=0` داشته باشد.
 
-برای تکرار تست محیط در PowerShell از ریشهٔ پروژه:
+همهٔ مراحل تحلیل، آماده‌سازی و اجرا با `--std=08` انجام می‌شوند. `check_setup.ps1` یک آزمون کوچک برای تأیید محیط اجرا می‌کند و موج آن را در `build/setup` می‌گذارد. برای مشاهدهٔ موج‌های ساعت، فایل `GHW` یا `VCD` مرحلهٔ مربوط را در GTKWave باز کنید. بازه‌های زمانی و سیگنال‌های هر سناریو در مستندات همان مرحله آمده‌اند.
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\check_setup.ps1
-```
-
-اسکریپت ابتدا `tools/ghdl-6.0.0/bin/ghdl.exe` و سپس `ghdl` موجود در `PATH` را بررسی می‌کند. همهٔ مراحل تحلیل، آماده‌سازی و اجرای تست با `--std=08` انجام می‌شوند. خروجی‌های تست محیط در `build/setup` هستند؛ این موج‌ها فقط صحت ابزار را نشان می‌دهند و موج آزمون ساعت نیستند.
-
-نسخهٔ قابل‌حمل انتخاب‌شده: GHDL 6.0.0، Windows x86-64، mcode، از [انتشار رسمی](https://github.com/ghdl/ghdl/releases/tag/v6.0.0). ابزار و محصولات ساخت در تحویل نهایی ZIP قرار نمی‌گیرند؛ دستورهای کامل اجرای طراحی در مراحل بعد افزوده می‌شوند.
+نسخهٔ استفاده‌شده برای تهیهٔ گزارش، GHDL 6.0.0 (Windows x86-64، mcode) است. [انتشار رسمی GHDL](https://github.com/ghdl/ghdl/releases/tag/v6.0.0)
